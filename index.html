@@ -21,8 +21,6 @@
   </div>
   <nav class="pages">
     <a href="index.html">Home</a>
-    <a href="markets.html">Markets</a>
-    <a href="sports.html">Sports</a>
     <a href="fitness.html">Fitness</a>
     <a href="todo.html">To-Do</a>
     <a href="tools.html">Tools</a>
@@ -41,25 +39,6 @@
   <p class="page-sub" id="dateline">—</p>
 
   <div class="grid">
-
-    <div class="card" id="marketsCard">
-      <div class="card-head">
-        <div class="card-title"><span>📈</span>Markets</div>
-        <a class="go" href="markets.html">open →</a>
-      </div>
-      <div class="card-body" id="marketsBody">Loading snapshot…</div>
-    </div>
-
-    <div class="card span2" id="sportsCard">
-      <div class="card-head">
-        <div class="card-title"><span>🏈</span>Sports</div>
-        <a class="go" href="sports.html">open →</a>
-      </div>
-      <div class="card-body">
-        <div class="stat-row"><span>Next up</span><span class="v">Chiefs @ Bills — Sun 3:25 PM</span></div>
-        <p class="empty" style="margin-top:10px;">Full schedules, rosters, and links on the Sports page. Bet tracker coming in a later pass.</p>
-      </div>
-    </div>
 
     <div class="card" id="todoCard">
       <div class="card-head">
@@ -111,7 +90,7 @@
 
 <footer>
   <span>© <span id="year"></span> hpkreutz.com — Hays, KS</span>
-  <span>Markets · Sports · Fitness · Tasks · Tools · <a href="https://theinsuranceguysks.com" target="_blank" rel="noopener">Insurance quotes ↗</a> · Last updated Sept 2, 2026</span>
+  <span>Fitness · Tasks · Tools · <a href="https://theinsuranceguysks.com" target="_blank" rel="noopener">Insurance quotes ↗</a> · Last updated Dec 9, 2026</span>
 </footer>
 
 <script src="assets/app.js"></script>
@@ -151,44 +130,8 @@
 
   // Ticker
   hkBuildTicker([
-    {label:'S&P 500', value:'—'},
-    {label:'NASDAQ', value:'—'},
-    {label:'BTC', value:'—'},
-    {label:'Next game', value:'Chiefs @ Bills · Sun 3:25 PM'},
     {label:'Tasks due', value: hkGetTodos().filter(t=>!t.done).length + ' open'},
   ]);
-
-  // Markets snapshot: crypto (no key needed) + indices (if a Finnhub key was saved on the Markets page)
-  (function(){
-    const fmt = n => '$' + n.toLocaleString(undefined,{maximumFractionDigits:0});
-    const chg = n => (n>=0?'+':'') + n.toFixed(2) + '%';
-    const body = document.getElementById('marketsBody');
-    const cryptoRows = [];
-    const indexRows = [];
-
-    const cryptoDone = fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true')
-      .then(r => r.json())
-      .then(d => {
-        cryptoRows.push(`<div class="stat-row"><span>BTC</span><span class="v ${d.bitcoin.usd_24h_change>=0?'up':'down'}">${fmt(d.bitcoin.usd)} (${chg(d.bitcoin.usd_24h_change)})</span></div>`);
-        cryptoRows.push(`<div class="stat-row"><span>ETH</span><span class="v ${d.ethereum.usd_24h_change>=0?'up':'down'}">${fmt(d.ethereum.usd)} (${chg(d.ethereum.usd_24h_change)})</span></div>`);
-      })
-      .catch(() => {});
-
-    const finnhubKey = localStorage.getItem('hk_finnhub_key');
-    const indicesDone = finnhubKey
-      ? Promise.all([['S&P 500','SPY'],['NASDAQ','QQQ']].map(([label, sym]) =>
-          fetch(`https://finnhub.io/api/v1/quote?symbol=${sym}&token=${finnhubKey}`)
-            .then(r => r.json())
-            .then(q => { if(q.c) indexRows.push(`<div class="stat-row"><span>${label}</span><span class="v ${q.dp>=0?'up':'down'}">${fmt(q.c)} (${chg(q.dp)})</span></div>`); })
-            .catch(() => {})
-        ))
-      : Promise.resolve(indexRows.push(`<div class="stat-row"><span>Indices</span><span class="v"><a href="markets.html">add a free key →</a></span></div>`));
-
-    Promise.all([cryptoDone, indicesDone]).then(() => {
-      const rows = [...indexRows, ...cryptoRows];
-      body.innerHTML = rows.length ? rows.join('') : '<p class="empty">Snapshot unavailable right now — full data on the Markets page.</p>';
-    });
-  })();
 </script>
 
 </body>
